@@ -5,17 +5,23 @@ PostgreSQL parser provided by
 [libpg_query](https://github.com/pganalyze/libpg_query).
 
 Choose the PostgreSQL major version explicitly. The package bundles pinned
-native sources and compiles them through a Dart build hook, so parsing does not
+native sources and compiles them through Dart build and link hooks, so parsing does not
 require a running database and builds do not download C source.
 
 ## Requirements
 
-- Dart 3.13.4 or newer, within the supported Dart 3 SDK range.
-- macOS or Linux with a C compiler available to the native build hook.
+- Dart 3.14.0 or newer, within the supported Dart 3 SDK range.
+- macOS or Linux with a C compiler and archiver available to the native hooks.
 
 On macOS, install the Xcode command line tools. On Debian/Ubuntu, install
-`clang`. Application builds use the committed bindings; libclang and `ffigen`
+`clang` and `llvm` (which provides `llvm-ar` for intermediate archives).
+Application builds use the committed bindings; libclang and `ffigen`
 are only needed when regenerating those bindings.
+
+AOT builds remove unused native functions through a link hook using generated
+record-use annotations. Source/JIT execution retains the bridge functions when
+usage information is unavailable. Selecting a version at runtime keeps the
+corresponding supported grammars reachable.
 
 The supported PostgreSQL grammars are **16, 17 and 18**. Windows, Android, iOS,
 and web are currently unsupported.

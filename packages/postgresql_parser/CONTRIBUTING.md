@@ -7,7 +7,7 @@ see its [README](../serverpod_sql_check/README.md) for commands and tests.
 
 ## Set up the workspace
 
-Use Dart 3.13.4 or newer within the Dart 3 SDK range, a C compiler, and libclang.
+Use Dart 3.14.0 or newer within the Dart 3 SDK range, a C compiler, an archiver, and libclang.
 libclang is required for binding generation, freshness checks, and the generator
 tests. LLVM 18 or newer is recommended.
 
@@ -21,7 +21,7 @@ On Debian/Ubuntu, install the native tools:
 
 ```sh
 sudo apt-get update
-sudo apt-get install clang libclang-dev git
+sudo apt-get install clang llvm libclang-dev binutils git
 ```
 
 From the workspace root:
@@ -53,8 +53,9 @@ changing vendored code.
 ## Generate native bindings
 
 Each PostgreSQL version has a small C bridge under `native/pg<major>`. The build
-hook compiles each version as a separate native asset. The bridge owns copied
-JSON and error strings; Dart converts them and frees the response after every
+hook compiles each version into an archive; the link hook produces a separate
+native asset, retaining the bridge symbols used by the application. The bridge
+owns copied JSON and error strings; Dart converts them and frees the response after every
 call, including failures.
 
 Bindings under `lib/src/native` are generated from `bridge.h` by the Dart
@@ -67,9 +68,15 @@ dart run tool/ffigen.dart --check
 ```
 
 Commit the generated Dart files. `--check` compares temporary output with the
-committed bindings without rewriting them. When adding bridge functions, also
-update the generator's included symbols, the macOS exports in `hook/build.dart`,
-the Linux `exports.map`, and the relevant Dart backends.
+committed bindings, record-use mappings, and hook registry without rewriting
+them. `ffigen` generates `@RecordUse()` annotations and a symbol mapping for each
+version; `hook/link.dart` uses those mappings with `LinkerOptions.treeshake`.
+When usage data is unavailable, all bridge functions are retained. The shared
+compiler configuration lives in `hook/native_library.dart`. When adding bridge
+functions, update the generator's included symbols and the relevant Dart
+backends, then regenerate the bindings and mappings. Keep the source/JIT export
+lists in `hook/native_library.dart` (macOS) and `native/pg<major>/exports.map`
+(Linux) in sync with the bridge. These fixed lists are not used for AOT linking.
 
 Application builds use the committed bindings and vendored C sources; they do
 not run `ffigen` or fetch upstream source.
@@ -169,3 +176,20 @@ each subsequent release as well.
 
 See the [Dart publishing guide](https://dart.dev/tools/pub/publishing) for the
 publication workflow.
+
+## Check native linking
+
+From the workspace root, run:
+
+```sh
+dart run tool/check_native_linking.dart
+```
+
+This builds and runs AOT consumers using SQL only, SQL plus PL/pgSQL, and no
+native functions, then builds and runs the full CLI. It checks exported symbols
+with `nm`, confirms unused assets are omitted, and checks source/JIT execution
+and exports as well. Bundles and a size report are kept in
+`build/native-linking/`. Run
+this check on both macOS and Linux; CI covers both. The CLI keeps all supported
+PostgreSQL versions because it chooses its grammar at runtime. Native size
+reductions do not imply faster SQL parsing.

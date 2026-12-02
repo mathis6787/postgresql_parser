@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0
+
+- Require Dart 3.14.0 or newer.
+- Update analyzer to 14.7.0, postgres to 3.6.0 and test to 1.33.0.
+- Avoid reconstructing surrounding flow for SQL references through literal
+  `const` aliases while preserving candidate discovery and binding diagnostics.
+- Document the remaining analysis cost of ambiguous standalone interpolations.
+
 ## 0.1.1
 
 - Add a runnable Dart example with realistic SQL and intentionally invalid SQL

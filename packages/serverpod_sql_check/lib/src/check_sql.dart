@@ -1060,8 +1060,8 @@ final class _SqlVisitor extends RecursiveAstVisitor<void> {
     Expression? parameters,
     bool raw,
   ) {
-    // Literal SQL and fresh, fixed binding keys cannot depend on earlier flow.
-    // Avoid replaying a large builder merely to check an independent literal.
+    // Literal SQL, its const aliases, and fresh fixed binding keys cannot depend
+    // on earlier flow. Keep uncertain expressions on the full analysis path.
     final literalBindings = raw && parameters != null
         ? _literalParameterBindings(parameters, unit)
         : null;
@@ -1097,12 +1097,53 @@ final class _SqlVisitor extends RecursiveAstVisitor<void> {
     );
   }
 
-  bool _literalSql(Expression expression) {
+  bool _literalSql(
+    Expression expression, {
+    DartUnit? source,
+    Set<AstNode>? active,
+    int depth = 0,
+  }) {
+    final current = source ?? unit;
+    if (!current.readable || depth >= StaticEvaluator.limit) return false;
+    bool literal(Expression next, DartUnit nextUnit) =>
+        _literalSql(next, source: nextUnit, active: active, depth: depth + 1);
     if (expression is ParenthesizedExpression) {
-      return _literalSql(expression.expression);
+      return literal(expression.expression, current);
     }
-    return expression is SimpleStringLiteral ||
-        expression is AdjacentStrings && expression.strings.every(_literalSql);
+    if (expression is SimpleStringLiteral) return true;
+    if (expression is AdjacentStrings) {
+      return expression.strings.every((string) => literal(string, current));
+    }
+    if (expression is! SimpleIdentifier &&
+        expression is! PrefixedIdentifier &&
+        expression is! PropertyAccess) {
+      return false;
+    }
+    final target = current.sources.resolve(expression, current);
+    if (target == null || !target.unit.readable) return false;
+    final declaration = target.node;
+    if (declaration is! VariableDeclaration ||
+        declaration.initializer == null) {
+      return false;
+    }
+    final list = declaration.parent;
+    if (list is! VariableDeclarationList || !list.isConst || list.isLate) {
+      return false;
+    }
+    final field = list.parent;
+    if (field is FieldDeclaration && !field.isStatic) return false;
+    final visited = active ?? <AstNode>{};
+    if (!visited.add(declaration)) return false;
+    try {
+      return _literalSql(
+        declaration.initializer!,
+        source: target.unit,
+        active: visited,
+        depth: depth + 1,
+      );
+    } finally {
+      visited.remove(declaration);
+    }
   }
 
   _StaticResolution? _resolveFrames(

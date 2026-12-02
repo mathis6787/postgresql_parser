@@ -175,7 +175,7 @@ void importedSqlAndHelperTests(
                             .replaceFirst(RegExp(r'/$'), '')
                       : '..',
                   'packageUri': 'lib',
-                  'languageVersion': '3.13',
+                  'languageVersion': '3.14',
                 },
               ],
             }),

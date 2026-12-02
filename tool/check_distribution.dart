@@ -70,7 +70,7 @@ Future<void> main() async {
     await File('${consumer.path}/pubspec.yaml').writeAsString('''
 name: distribution_consumer
 environment:
-  sdk: ^3.13.4
+  sdk: ^3.14.0
 dependencies:
   postgresql_parser:
     path: ${parser.path}

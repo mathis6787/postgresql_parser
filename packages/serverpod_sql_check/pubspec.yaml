@@ -1,6 +1,6 @@
 name: serverpod_sql_check
 description: Static SQL, PL/pgSQL, and named parameter binding checks for Dart and Serverpod projects.
-version: 0.1.1
+version: 0.2.0
 repository: https://github.com/mathis6787/postgresql_parser/tree/main/packages/serverpod_sql_check
 issue_tracker: https://github.com/mathis6787/postgresql_parser/issues
 topics: [serverpod, postgresql, sql, cli, static-analysis]
@@ -9,19 +9,19 @@ platforms:
   macos:
 
 environment:
-  sdk: ^3.13.4
+  sdk: ^3.14.0
 
 resolution: workspace
 
 dependencies:
-  analyzer: '>=13.3.0 <15.0.0'
+  analyzer: '>=14.7.0 <15.0.0'
   path: ^1.9.1
-  postgresql_parser: ^0.1.0
-  postgres: ^3.5.18
+  postgresql_parser: ^0.2.0
+  postgres: ^3.6.0
   yaml: ^3.1.3
 
 dev_dependencies:
-  test: ^1.32.0
+  test: ^1.33.0
 
 executables:
   serverpod_sql_check:

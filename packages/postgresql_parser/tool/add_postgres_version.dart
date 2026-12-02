@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'ffigen.dart' show generateBindings;
+import 'ffigen.dart'
+    show generateBindings, generateRecordUseRegistry, recordUseMappingUri;
 
 const _upstream = 'https://github.com/pganalyze/libpg_query.git';
 const _releasesApi =
@@ -540,12 +541,16 @@ Future<void> installStagedVersion({
       .readAsString();
   final backendFile = File('$packageRoot/lib/src/backends/pg$major.dart');
   final nativeFile = File('$packageRoot/lib/src/native/pg$major.dart');
-  if (backendFile.existsSync() || nativeFile.existsSync()) {
+  final mappingFile = File.fromUri(recordUseMappingUri(nativeFile.uri));
+  if (backendFile.existsSync() ||
+      nativeFile.existsSync() ||
+      mappingFile.existsSync()) {
     throw FormatException('Dart files for PostgreSQL $major already exist.');
   }
 
   final versionFile = File('$packageRoot/lib/src/postgres_version.dart');
   final parserFile = File('$packageRoot/lib/src/postgres_parser.dart');
+  final registryFile = File('$packageRoot/hook/record_use_mapping.dart');
   final oldVersion = await versionFile.readAsString();
   final oldParser = await parserFile.readAsString();
   final newVersion = _insert(
@@ -576,6 +581,7 @@ Future<void> installStagedVersion({
     versionFile: oldVersion,
     parserFile: oldParser,
     versionsFile: await versionsFile.readAsString(),
+    registryFile: await registryFile.readAsString(),
   };
   try {
     await staged.rename(target.path);
@@ -585,6 +591,7 @@ Future<void> installStagedVersion({
       header: File('${target.path}/bridge.h').uri,
       output: nativeFile.uri,
     );
+    await generateRecordUseRegistry(versions: versions, output: registryFile);
     await versionFile.writeAsString(newVersion);
     await parserFile.writeAsString(newParser);
     await versionsFile.writeAsString(
@@ -597,6 +604,7 @@ Future<void> installStagedVersion({
     if (target.existsSync()) await target.delete(recursive: true);
     if (backendFile.existsSync()) await backendFile.delete();
     if (nativeFile.existsSync()) await nativeFile.delete();
+    if (mappingFile.existsSync()) await mappingFile.delete();
     rethrow;
   }
 }

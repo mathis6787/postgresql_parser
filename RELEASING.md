@@ -12,6 +12,7 @@ From the repository root:
 ```sh
 dart pub get
 dart analyze
+dart run tool/check_native_linking.dart
 dart run tool/check_distribution.dart
 ```
 
@@ -37,7 +38,8 @@ fixture's parser dependency source is changed to the extracted local archive.
 The original package dependency remains hosted. All scratch files and the
 isolated installation are removed afterward.
 
-Inspect the publication file lists. Keep the parser's build hook, generated
+Inspect the publication file lists. Keep the parser's build and link hooks,
+generated record-use mappings, generated
 bindings, bridges, C sources, registry, source metadata and licenses. Do not
 include build output, local package configuration or credentials.
 

@@ -1,8 +1,9 @@
 # Contributing to serverpod_sql_check
 
 Clone [the repository](https://github.com/mathis6787/postgresql_parser) and use its
-Dart pub workspace. Requires Dart 3.13.4+, macOS/Linux and a C compiler. Binding
-generation additionally requires libclang; it is not part of normal CLI builds.
+Dart pub workspace. Requires Dart 3.14.0+, macOS/Linux, a C compiler and an
+archiver (install `clang` and `llvm` on Linux). Binding generation additionally
+requires libclang; it is not part of normal CLI builds.
 
 From the repository root:
 
@@ -35,9 +36,10 @@ execution of extracted SQL; preparation may execute migrations and an explicit
 hook only on checker-owned temporary instances. Keep connection credentials out
 of process output and diagnostics, and preserve cleanup on errors/interruption.
 
-Run `dart run tool/check_distribution.dart` from the repository root to check
-both publication archives in isolated consumers. Release steps and dependency
-order are in the repository's
+Run `dart run tool/check_native_linking.dart` from the repository root to check
+AOT exports and asset sizes, followed by `dart run tool/check_distribution.dart`
+to check both publication archives in isolated consumers. Release steps and
+dependency order are in the repository's
 [release guide](https://github.com/mathis6787/postgresql_parser/blob/main/RELEASING.md).
 CI validates macOS/Linux, PostgreSQL 16/17/18, Docker and embedded lifecycle
 fixtures. Publishing remains a manual maintainer operation.

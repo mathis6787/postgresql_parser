@@ -12,6 +12,7 @@ import 'static_demand.dart';
 import 'static_getters.dart';
 import 'static_strings.dart';
 import 'static_object_safety.dart';
+import 'const_sql_fast_path.dart';
 
 void main() {
   late Directory fixture;
@@ -292,6 +293,7 @@ void main() {
     staticAssemblyTests(() => fixture, run);
     staticContextTests(() => fixture, run);
     staticDemandTests(() => fixture, run);
+    constSqlFastPathTests(() => fixture, run);
     staticGetterTests(() => fixture, run);
     staticStringTests(() => fixture, run);
     staticObjectSafetyTests(() => fixture, run);

@@ -9,12 +9,17 @@ library;
 
 import 'dart:ffi' as ffi;
 
+import 'package:meta/meta.dart' as meta;
+
+@meta.RecordUse()
 @ffi.Native<ffi.Void Function(ffi.Pointer<Pg17ParseResponse>)>()
 external void pgp17_free_response(ffi.Pointer<Pg17ParseResponse> response);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Pointer<Pg17ParseResponse> Function(ffi.Pointer<ffi.Char>)>()
 external ffi.Pointer<Pg17ParseResponse> pgp17_parse(ffi.Pointer<ffi.Char> sql);
 
+@meta.RecordUse()
 @ffi.Native<ffi.Pointer<Pg17ParseResponse> Function(ffi.Pointer<ffi.Char>)>()
 external ffi.Pointer<Pg17ParseResponse> pgp17_parse_plpgsql(
   ffi.Pointer<ffi.Char> sql,

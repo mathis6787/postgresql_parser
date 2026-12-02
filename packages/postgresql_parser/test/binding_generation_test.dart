@@ -8,7 +8,8 @@ import '../tool/add_postgres_version.dart'
         applyMacosStrchrnulFix,
         applyPlpgsqlCompatibilityFix,
         installStagedVersion;
-import '../tool/ffigen.dart' show generateBindings;
+import '../tool/ffigen.dart'
+    show generateBindings, generateRecordUseRegistry, recordUseMappingUri;
 
 Future<File> _write(Directory root, String path, String content) async {
   final file = File('${root.path}/$path');
@@ -28,6 +29,10 @@ Future<Directory> _fixture(Directory temporary) async {
   }
   await _write(root, 'native/versions.json', '[17]\n');
   await Directory('${root.path}/lib/src/native').create();
+  await generateRecordUseRegistry(
+    versions: [17],
+    output: File('${root.path}/hook/record_use_mapping.dart'),
+  );
   return root;
 }
 
@@ -92,6 +97,15 @@ void main() {
           contains('package:postgresql_parser/src/native/pg19.dart'),
         );
         expect(content, isNot(contains('pgp17')));
+        expect(content, contains('@meta.RecordUse()'));
+        final mapping = await File.fromUri(recordUseMappingUri(bindings.uri))
+            .readAsString();
+        expect(mapping, contains("'pgp19_parse': 'pgp19_parse'"));
+        expect(
+          await File('${root.path}/hook/record_use_mapping.dart')
+              .readAsString(),
+          contains('19: pg19.recordUseMapping'),
+        );
         expect(
           jsonDecode(
             await File('${root.path}/native/versions.json').readAsString(),
@@ -117,18 +131,32 @@ void main() {
               '--check',
             ]);
         await _write(root, 'native/versions.json', '[19]\n');
+        await generateRecordUseRegistry(
+          versions: [19],
+          output: File('${root.path}/hook/record_use_mapping.dart'),
+        );
         final fresh = await check();
         expect(fresh.exitCode, 0, reason: '${fresh.stdout}${fresh.stderr}');
         final stale = '$content\n// stale fixture\n';
         await bindings.writeAsString(stale);
         final drift = await check();
         expect(drift.exitCode, 1, reason: '${drift.stdout}${drift.stderr}');
-        expect(drift.stderr, contains('PostgreSQL 19 are stale'));
+        expect(drift.stderr, contains('Generated file is stale:'));
         expect(await bindings.readAsString(), stale);
+        await bindings.writeAsString(content);
+        final mappingFile = File.fromUri(recordUseMappingUri(bindings.uri));
+        final staleMapping = '$mapping\n// stale fixture\n';
+        await mappingFile.writeAsString(staleMapping);
+        final mappingDrift = await check();
+        expect(mappingDrift.exitCode, 1);
+        expect(mappingDrift.stderr, contains('pg19_record_use.dart'));
+        expect(await mappingFile.readAsString(), staleMapping);
       } finally {
         await temporary.delete(recursive: true);
       }
     },
+    // This fixture launches three separate ffigen/compiler processes.
+    timeout: const Timeout(Duration(minutes: 2)),
   );
 
   test(
@@ -145,6 +173,7 @@ void main() {
           'native/versions.json',
           'lib/src/postgres_version.dart',
           'lib/src/postgres_parser.dart',
+          'hook/record_use_mapping.dart',
         ]) {
           original[path] = await File('${root.path}/$path').readAsString();
         }
@@ -169,6 +198,10 @@ void main() {
         );
         expect(
           File('${root.path}/lib/src/native/pg19.dart').existsSync(),
+          isFalse,
+        );
+        expect(
+          File('${root.path}/lib/src/native/pg19_record_use.dart').existsSync(),
           isFalse,
         );
       } finally {
@@ -198,6 +231,11 @@ typedef struct OtherStruct { int ignored; } OtherStruct;
       expect(content, contains('pgp19_parse_plpgsql'));
       expect(content, isNot(contains('unrelated_function')));
       expect(content, isNot(contains('OtherStruct')));
+      expect('@meta.RecordUse()'.allMatches(content).length, 3);
+      final mapping = await File.fromUri(recordUseMappingUri(output.uri))
+          .readAsString();
+      expect(mapping, contains("'pgp19_parse_plpgsql': 'pgp19_parse_plpgsql'"));
+      expect(mapping, isNot(contains('unrelated_function')));
     } finally {
       await temporary.delete(recursive: true);
     }

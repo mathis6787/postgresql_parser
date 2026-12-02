@@ -13,10 +13,10 @@ Future<Directory> createDatabaseFixture(
   await File('${root.path}/pubspec.yaml').writeAsString('''
 name: checker_fixture
 environment:
-  sdk: ^3.13.4
+  sdk: ^3.14.0
 dependencies:
   serverpod: $version
-  postgres: ^3.5.18
+  postgres: ^3.6.0
 ''');
   final dependencies = await Process.run(Platform.resolvedExecutable, [
     'pub',

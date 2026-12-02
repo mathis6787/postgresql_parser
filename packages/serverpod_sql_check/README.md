@@ -7,8 +7,9 @@ also analyzes supported queries against a prepared test database schema.
 
 ## Install and run
 
-Requires Dart 3.13.4+ and macOS or Linux with a C compiler (Xcode command line
-tools on macOS, Clang on Linux). Windows and web are unsupported.
+Requires Dart 3.14.0+ and macOS or Linux with a C compiler and archiver. Use
+Xcode command line tools on macOS; install `clang` and `llvm` on Linux
+(`llvm` provides `llvm-ar`). Windows and web are unsupported.
 
 Install the command from pub.dev:
 
@@ -524,6 +525,25 @@ SQL comments, quoted strings/identifiers, and dollar-quoted bodies is ignored.
 
 Calls are recognized by their AST names without resolving their Serverpod types.
 Syntax validation does not verify database tables, columns, or runtime behavior.
+
+## Analysis cost
+
+The checker parses each selected Dart file to find query calls and resolve names.
+SQL literals and references through `const` aliases of literals can be checked
+without reconstructing surrounding execution flow. This shortcut also checks
+raw-call bindings when their parameter-map keys are fixed string literals.
+Mutable values, computed constants, getters, and uncertain references retain the
+existing analysis path and its diagnostics.
+
+Candidate discovery also preserves standalone SQL templates. In a file containing
+a raw query call, an interpolated string with no fixed prefix can therefore
+require expensive value reconstruction before the checker knows whether it is
+SQL. For example, `'$fetchedHead\n'` could contain SQL depending on the referenced
+value, even when its actual use is a Git cache file or a log message. The current
+checker does not exclude these strings based on their variable names or sinks.
+Large functions with many helpers and branches can consequently be slow even
+when they contain only one raw query call. The constant shortcut does not remove
+this remaining cost; the 32-path/depth limits are not a wall-clock time limit.
 
 ## PL/pgSQL checks
 
