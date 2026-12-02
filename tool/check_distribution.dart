@@ -62,6 +62,22 @@ Future<void> main() async {
           Directory('${extracted.path}/.dart_tool').existsSync()) {
         throw StateError('$name archive contains local build output.');
       }
+      if (name == 'postgresql_parser') {
+        // The pub.dev upload validator rejects extra files in hook/.
+        final expected = {'build.dart', 'link.dart'};
+        await for (final entry in Directory('${extracted.path}/hook').list()) {
+          if (entry is! File || !expected.remove(entry.uri.pathSegments.last)) {
+            throw StateError(
+              'Unexpected parser hook in archive: ${entry.path}.',
+            );
+          }
+        }
+        if (expected.isNotEmpty) {
+          throw StateError(
+            'Parser archive is missing hooks: ${expected.join(', ')}.',
+          );
+        }
+      }
       packages[name] = extracted;
     }
 

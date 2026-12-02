@@ -550,7 +550,9 @@ Future<void> installStagedVersion({
 
   final versionFile = File('$packageRoot/lib/src/postgres_version.dart');
   final parserFile = File('$packageRoot/lib/src/postgres_parser.dart');
-  final registryFile = File('$packageRoot/hook/record_use_mapping.dart');
+  final registryFile = File(
+    '$packageRoot/lib/src/native/record_use_mapping.dart',
+  );
   final oldVersion = await versionFile.readAsString();
   final oldParser = await parserFile.readAsString();
   final newVersion = _insert(

@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:code_assets/code_assets.dart';
 import 'package:native_toolchain_c/native_toolchain_c.dart';
 
-/// The registry is shared by the build and link hooks.
+/// Reads the version registry shared by the build and link hooks.
 List<int> postgresVersions(Uri packageRoot, void Function(Uri) addDependency) {
   final file = File.fromUri(packageRoot.resolve('native/versions.json'));
   addDependency(file.uri);

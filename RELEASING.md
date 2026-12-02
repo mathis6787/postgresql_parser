@@ -38,10 +38,11 @@ fixture's parser dependency source is changed to the extracted local archive.
 The original package dependency remains hosted. All scratch files and the
 isolated installation are removed afterward.
 
-Inspect the publication file lists. Keep the parser's build and link hooks,
-generated record-use mappings, generated
-bindings, bridges, C sources, registry, source metadata and licenses. Do not
-include build output, local package configuration or credentials.
+Inspect the publication file lists. The parser keeps `build.dart` and
+`link.dart` in `hook/`, with their Dart helpers and generated record-use
+mappings in `lib/src/native/`. Keep the bindings, bridges, C sources, registry,
+source metadata and licenses. Exclude build output, local package configuration
+and credentials.
 
 ## Publish in dependency order
 

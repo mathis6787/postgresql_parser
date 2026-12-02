@@ -1,10 +1,9 @@
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
 import 'package:native_toolchain_c/native_toolchain_c.dart';
+import 'package:postgresql_parser/src/native/native_library.dart';
+import 'package:postgresql_parser/src/native/record_use_mapping.dart';
 import 'package:record_use/record_use.dart';
-
-import 'native_library.dart';
-import 'record_use_mapping.dart';
 
 void main(List<String> args) async {
   await link(args, (input, output) async {

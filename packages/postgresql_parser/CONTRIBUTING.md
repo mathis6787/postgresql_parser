@@ -72,11 +72,12 @@ committed bindings, record-use mappings, and hook registry without rewriting
 them. `ffigen` generates `@RecordUse()` annotations and a symbol mapping for each
 version; `hook/link.dart` uses those mappings with `LinkerOptions.treeshake`.
 When usage data is unavailable, all bridge functions are retained. The shared
-compiler configuration lives in `hook/native_library.dart`. When adding bridge
-functions, update the generator's included symbols and the relevant Dart
-backends, then regenerate the bindings and mappings. Keep the source/JIT export
-lists in `hook/native_library.dart` (macOS) and `native/pg<major>/exports.map`
-(Linux) in sync with the bridge. These fixed lists are not used for AOT linking.
+compiler configuration lives in `lib/src/native/native_library.dart`. When
+adding bridge functions, update the generator's included symbols and the
+relevant Dart backends, then regenerate the bindings and mappings. Keep the
+source/JIT export lists in `lib/src/native/native_library.dart` (macOS) and
+`native/pg<major>/exports.map` (Linux) in sync with the bridge. These fixed lists
+are not used for AOT linking.
 
 Application builds use the committed bindings and vendored C sources; they do
 not run `ffigen` or fetch upstream source.

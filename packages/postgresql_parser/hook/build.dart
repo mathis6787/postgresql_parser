@@ -1,7 +1,6 @@
 import 'package:code_assets/code_assets.dart';
 import 'package:hooks/hooks.dart';
-
-import 'native_library.dart';
+import 'package:postgresql_parser/src/native/native_library.dart';
 
 void main(List<String> args) async {
   await build(args, (input, output) async {

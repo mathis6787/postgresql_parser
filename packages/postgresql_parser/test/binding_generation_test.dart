@@ -31,7 +31,7 @@ Future<Directory> _fixture(Directory temporary) async {
   await Directory('${root.path}/lib/src/native').create();
   await generateRecordUseRegistry(
     versions: [17],
-    output: File('${root.path}/hook/record_use_mapping.dart'),
+    output: File('${root.path}/lib/src/native/record_use_mapping.dart'),
   );
   return root;
 }
@@ -102,7 +102,7 @@ void main() {
             .readAsString();
         expect(mapping, contains("'pgp19_parse': 'pgp19_parse'"));
         expect(
-          await File('${root.path}/hook/record_use_mapping.dart')
+          await File('${root.path}/lib/src/native/record_use_mapping.dart')
               .readAsString(),
           contains('19: pg19.recordUseMapping'),
         );
@@ -133,7 +133,7 @@ void main() {
         await _write(root, 'native/versions.json', '[19]\n');
         await generateRecordUseRegistry(
           versions: [19],
-          output: File('${root.path}/hook/record_use_mapping.dart'),
+          output: File('${root.path}/lib/src/native/record_use_mapping.dart'),
         );
         final fresh = await check();
         expect(fresh.exitCode, 0, reason: '${fresh.stdout}${fresh.stderr}');
@@ -173,7 +173,7 @@ void main() {
           'native/versions.json',
           'lib/src/postgres_version.dart',
           'lib/src/postgres_parser.dart',
-          'hook/record_use_mapping.dart',
+          'lib/src/native/record_use_mapping.dart',
         ]) {
           original[path] = await File('${root.path}/$path').readAsString();
         }
